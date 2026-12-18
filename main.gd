@@ -1,5 +1,5 @@
 extends Control
-# Warking v0.1 : ouverture (KOUNADIA puis WARKING) + galerie des 4 Heros
+# Warking v0.1 : ouverture WARKING + galerie des 4 Heros
 
 const HEROS = [
 	{"id": "loup_blanc", "nom": "Loup Blanc", "nature": "Forêt", "couleur": Color("2e7d32")},
@@ -17,7 +17,6 @@ var info: Label
 
 
 func _ready() -> void:
-	await _ecran_ouverture(Color("2e33ff"), null, "KOUNADIA")
 	await _ecran_ouverture(Color("7a0d0d"), load("res://assets/logo/warking_logo.webp"), "")
 	_galerie()
 
@@ -91,7 +90,7 @@ func _galerie() -> void:
 	var carte := PanelContainer.new()
 	carte.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color.WHITE
+	style.bg_color = Color(1, 1, 1, 0.08)
 	style.set_corner_radius_all(28)
 	style.set_content_margin_all(16)
 	carte.add_theme_stylebox_override("panel", style)
