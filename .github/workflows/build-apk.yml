@@ -8,6 +8,7 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       GODOT_VERSION: "4.3"
     steps:
@@ -46,7 +47,7 @@ jobs:
           mkdir -p build
           godot --headless --import || true
           # Controle qualite : chaque ecran est ouvert ; toute erreur de script arrete la construction
-          godot --headless -- --verifier 2>&1 | tee verif.log || true
+          timeout 150 godot --headless -- --verifier 2>&1 | tee verif.log || true
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load|VERIF ECHEC" verif.log; then echo "ERREUR DE CODE : voir les lignes ci-dessus"; exit 1; fi
           grep -q "VERIF FIN OK" verif.log || { echo "Le controle ne s'est pas termine"; exit 1; }
           godot --headless --export-debug "Android" build/warking.apk

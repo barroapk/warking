@@ -37,7 +37,7 @@ func charger() -> void:
 	if not FileAccess.file_exists(CHEMIN):
 		nouvelle_partie()
 		return
-	var f := FileAccess.open(CHEMIN, FileAccess.READ)
+	var f = FileAccess.open(CHEMIN, FileAccess.READ)
 	var lu = JSON.parse_string(f.get_as_text())
 	if typeof(lu) == TYPE_DICTIONARY:
 		d = lu
@@ -46,7 +46,7 @@ func charger() -> void:
 
 
 func sauver() -> void:
-	var f := FileAccess.open(CHEMIN, FileAccess.WRITE)
+	var f = FileAccess.open(CHEMIN, FileAccess.WRITE)
 	f.store_string(JSON.stringify(d))
 
 
@@ -55,7 +55,7 @@ func a_un_heros() -> bool:
 
 
 func ajouter_guerrier(id: String, niveau := 1, stade := 1) -> int:
-	var uid := int(d.prochain_uid)
+	var uid = int(d.prochain_uid)
 	d.prochain_uid = uid + 1
 	d.guerriers.append({"uid": uid, "id": id, "niveau": niveau, "ex": 0, "ps": 0, "stade": stade, "victoires": 0})
 	return uid
@@ -86,7 +86,7 @@ func guerrier(uid: int) -> Dictionary:
 func equipe_active() -> Array:
 	var res: Array = []
 	for uid in d.equipes[int(d.equipe_active)]:
-		var g := guerrier(int(uid))
+		var g = guerrier(int(uid))
 		if not g.is_empty():
 			res.append(g)
 	return res
@@ -97,8 +97,8 @@ func maj_vies() -> void:
 	if int(d.vies) >= VIES_MAX:
 		d.temps_vie = 0
 		return
-	var maintenant := Time.get_unix_time_from_system()
-	var gagnees := int((maintenant - float(d.temps_vie)) / RECHARGE_VIE)
+	var maintenant = Time.get_unix_time_from_system()
+	var gagnees = int((maintenant - float(d.temps_vie)) / RECHARGE_VIE)
 	if gagnees > 0:
 		d.vies = mini(VIES_MAX, int(d.vies) + gagnees)
 		d.temps_vie = float(d.temps_vie) + gagnees * RECHARGE_VIE

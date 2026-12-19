@@ -4,9 +4,9 @@ extends Button
 
 var fond: Color
 var fond_bas: Color
-var brillance := true
+var brillance = true
 var reflet: ColorRect
-var sous_titre := ""
+var sous_titre = ""
 
 
 func preparer(t: String, c_fond: Color, c_bas: Color, c_texte: Color, taille := 22, eclat := true, sous := "") -> BoutonPro:
@@ -21,8 +21,8 @@ func preparer(t: String, c_fond: Color, c_bas: Color, c_texte: Color, taille := 
 		add_theme_color_override(etat, c_texte)
 	add_theme_constant_override("outline_size", 3)
 	add_theme_color_override("font_outline_color", Color(c_bas.darkened(0.55), 0.85) if c_texte.v < 0.5 else Color(0, 0, 0, 0.6))
-	var normal := _style(fond, 7)
-	var appuye := _style(fond.darkened(0.08), 2)
+	var normal = _style(fond, 7)
+	var appuye = _style(fond.darkened(0.08), 2)
 	appuye.content_margin_top = 9
 	add_theme_stylebox_override("normal", normal)
 	add_theme_stylebox_override("hover", normal)
@@ -35,7 +35,7 @@ func preparer(t: String, c_fond: Color, c_bas: Color, c_texte: Color, taille := 
 
 
 func _style(c: Color, relief: int) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
+	var s = StyleBoxFlat.new()
 	s.bg_color = c
 	s.set_corner_radius_all(14)
 	s.set_border_width_all(2)
@@ -54,8 +54,8 @@ func _style(c: Color, relief: int) -> StyleBoxFlat:
 
 func _ready() -> void:
 	# Reflet brillant sur la moitie haute
-	var haut := Panel.new()
-	var s := StyleBoxFlat.new()
+	var haut = Panel.new()
+	var s = StyleBoxFlat.new()
 	s.bg_color = Color(1, 1, 1, 0.22)
 	s.corner_radius_top_left = 12
 	s.corner_radius_top_right = 12
@@ -70,7 +70,7 @@ func _ready() -> void:
 	if sous_titre != "":
 		var st: StyleBoxFlat = get_theme_stylebox("normal")
 		st.content_margin_bottom = 26
-		var l := Label.new()
+		var l = Label.new()
 		l.text = sous_titre
 		l.add_theme_font_size_override("font_size", 13)
 		l.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
@@ -97,7 +97,7 @@ func _balayer() -> void:
 	if not is_inside_tree():
 		return
 	reflet.position = Vector2(-80, -60)
-	var t := create_tween()
+	var t = create_tween()
 	t.tween_property(reflet, "position:x", size.x + 80, 0.55).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(2.6)
 	t.tween_callback(_balayer)

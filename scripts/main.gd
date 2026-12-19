@@ -3,7 +3,7 @@ extends Control
 
 var ecran_actuel: Control
 var voile: ColorRect
-var params := {}
+var params = {}
 
 
 func _ready() -> void:
@@ -24,13 +24,13 @@ func aller(nom: String, fondu := true, p := {}) -> void:
 	params = p
 	if fondu:
 		voile.mouse_filter = Control.MOUSE_FILTER_STOP
-		var t := create_tween()
+		var t = create_tween()
 		t.tween_property(voile, "modulate:a", 1.0, 0.18)
 		await t.finished
 	if ecran_actuel:
 		ecran_actuel.queue_free()
 	var script = load("res://ecrans/%s.gd" % nom)
-	if script == null:
+	if script == null or not script.can_instantiate():
 		push_error("Ecran introuvable ou en erreur : " + nom)
 		message("Écran indisponible : " + nom)
 		voile.modulate.a = 0.0
@@ -43,14 +43,14 @@ func aller(nom: String, fondu := true, p := {}) -> void:
 	move_child(ecran, 0)
 	ecran_actuel = ecran
 	if fondu:
-		var t2 := create_tween()
+		var t2 = create_tween()
 		t2.tween_property(voile, "modulate:a", 0.0, 0.22)
 		await t2.finished
 		voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func message(t: String) -> void:
-	var p := PanelContainer.new()
+	var p = PanelContainer.new()
 	p.add_theme_stylebox_override("panel", UI.boite(Color(0.04, 0.055, 0.14, 0.95), 14, 2, UI.OR))
 	p.add_child(UI.texte(t, 15))
 	p.z_index = 90
@@ -58,7 +58,7 @@ func message(t: String) -> void:
 	await get_tree().process_frame
 	p.position = Vector2((size.x - p.size.x) / 2, size.y - 190)
 	p.modulate.a = 0.0
-	var tw := create_tween()
+	var tw = create_tween()
 	tw.tween_property(p, "modulate:a", 1.0, 0.2)
 	tw.tween_interval(1.6)
 	tw.tween_property(p, "modulate:a", 0.0, 0.3)
@@ -67,15 +67,20 @@ func message(t: String) -> void:
 
 # Controle qualite automatique (GitHub) : on ouvre chaque ecran un par un
 func _verifier() -> void:
+	# Garde-fou : si un ecran bloque, on arrete au bout de 90 secondes
+	get_tree().create_timer(90.0).timeout.connect(func():
+		print("VERIF ECHEC : delai depasse")
+		get_tree().quit(1))
 	if not Sauvegarde.a_un_heros():
 		Sauvegarde.choisir_heros("loup_blanc")
-	var ok := true
+	var ok = true
 	for nom in ["ouverture", "choix_heros", "accueil", "collection", "fiche", "equipes", "bataille"]:
 		var script = load("res://ecrans/%s.gd" % nom)
-		if script == null:
-			printerr("VERIF ECHEC chargement : ", nom)
+		if script == null or not script.can_instantiate():
+			print("VERIF ECHEC chargement : ", nom)
 			ok = false
 			continue
+		print("VERIF ouverture de ", nom)
 		params = {"uid": 1}
 		var e: Control = script.new()
 		e.set_anchors_preset(Control.PRESET_FULL_RECT)
