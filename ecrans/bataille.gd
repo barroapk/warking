@@ -58,7 +58,7 @@ func _ready() -> void:
 
 	_haut()
 	_panneau()
-	await get_tree().create_timer(0.9).timeout
+	await create_tween().tween_interval(0.9).finished
 	_debut_tour("joueur")
 
 
@@ -378,7 +378,7 @@ func _tour_ennemi() -> void:
 		# Plus l'ennemi est haut niveau, plus il choisit ses grosses attaques
 		var choix: Array = e.f.attaques.duplicate()
 		var a: Dictionary = choix[mini(3, randi() % (2 + mini(2, int(Sauvegarde.d.niveau_bataille) / 3)))]
-		await get_tree().create_timer(0.35).timeout
+		await create_tween().tween_interval(0.35).finished
 		await _executer(e, t, a)
 		e.a_joue = true
 		if _verifier_fin():
@@ -471,7 +471,7 @@ func _eclat(c: Dictionary, couleur: Color, nb := 22) -> void:
 	p.position = c.unite.position - Vector2(0, LARGEUR * echelle.x * 0.6)
 	add_child(p)
 	p.emitting = true
-	get_tree().create_timer(2.0).timeout.connect(p.queue_free)
+	create_tween().tween_callback(p.queue_free).set_delay(2.0)
 
 
 func _nombre(c: Dictionary, t: String, couleur: Color, taille := 18, decalage := 0) -> void:
@@ -608,7 +608,7 @@ func _fin(victoire: bool) -> void:
 	else:
 		Sauvegarde.perdre_vie()
 	Sauvegarde.sauver()
-	await get_tree().create_timer(0.6).timeout
+	await create_tween().tween_interval(0.6).finished
 	_ecran_fin(victoire, etoiles, gains, pieces, ps)
 
 

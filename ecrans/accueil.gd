@@ -160,7 +160,7 @@ func _guerrier(g: Dictionary, place: Vector3, heros: bool, rang: int) -> void:
 		etoiles.initial_velocity_max = 70.0
 		etoiles.position = pied
 		add_child(etoiles)
-		get_tree().create_timer(arrivee + 0.6).timeout.connect(func(): etoiles.emitting = true)
+		create_tween().tween_callback(func(): etoiles.emitting = true).set_delay(arrivee + 0.6)
 
 	corps.pressed.connect(func():
 		_saut(corps, 40.0)
@@ -183,7 +183,7 @@ func _posture(corps: Control, halo: Control, l: float) -> void:
 
 # Actions au hasard : saut, explosion de puissance, coup d'arme
 func _actions(corps: Control, halo: Control, c: Color, pied: Vector2, l: float, heros: bool) -> void:
-	await get_tree().create_timer(randf_range(1.5, 4.0)).timeout
+	await create_tween().tween_interval(randf_range(1.5, 4.0)).finished
 	if not is_inside_tree():
 		return
 	match randi() % 3:
@@ -197,7 +197,7 @@ func _actions(corps: Control, halo: Control, c: Color, pied: Vector2, l: float, 
 			eclat.position = pied - Vector2(0, l * 0.6)
 			add_child(eclat)
 			eclat.emitting = true
-			get_tree().create_timer(2.0).timeout.connect(eclat.queue_free)
+			create_tween().tween_callback(eclat.queue_free).set_delay(2.0)
 			var p = create_tween()
 			p.tween_property(corps, "modulate", Color(1.8, 1.8, 1.8), 0.08)
 			p.parallel().tween_property(halo, "scale", Vector2(1.6, 1.6), 0.15)

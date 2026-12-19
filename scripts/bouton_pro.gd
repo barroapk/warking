@@ -93,7 +93,7 @@ func _ready() -> void:
 
 
 func _balayer() -> void:
-	await get_tree().create_timer(randf_range(1.0, 2.5)).timeout
+	await create_tween().tween_interval(randf_range(1.0, 2.5)).finished
 	if not is_inside_tree():
 		return
 	reflet.position = Vector2(-80, -60)
