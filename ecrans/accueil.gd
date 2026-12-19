@@ -143,10 +143,7 @@ func _guerrier(g: Dictionary, place: Vector3, heros: bool, rang: int) -> void:
 	t.tween_property(socle, "modulate:a", 1.0, 0.2)
 	t.parallel().tween_property(halo, "modulate:a", 1.0, 0.3)
 	t.tween_property(corps, "position", repos, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_callback(func():
-		poussiere.emitting = true
-		if heros:
-			_secousse(7))
+	t.tween_callback(func(): poussiere.emitting = true)
 	t.tween_property(corps, "scale", Vector2(1.18, 0.8), 0.07)
 	t.tween_property(corps, "scale", Vector2(0.92, 1.1), 0.1)
 	t.tween_property(corps, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -224,13 +221,6 @@ func _saut(corps: Control, hauteur: float) -> void:
 	s.tween_property(corps, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-func _secousse(force: float) -> void:
-	var t := create_tween()
-	for i in 6:
-		t.tween_property(self, "position", Vector2(randf_range(-force, force), randf_range(-force, force)), 0.035)
-	t.tween_property(self, "position", Vector2.ZERO, 0.05)
-
-
 func _boutons() -> void:
 	var puissance := 0
 	for g in Sauvegarde.equipe_active():
@@ -238,15 +228,15 @@ func _boutons() -> void:
 	var equipe := UI.bouton("Équipe %d  ·  Puissance %d  ·  Changer" % [int(Sauvegarde.d.equipe_active) + 1, puissance], Color("1B2148"), UI.OR, Color.WHITE, 14, false)
 	equipe.custom_minimum_size = Vector2(0, 40)
 	add_child(equipe)
-	equipe.pressed.connect(func(): principal.message("Écran Équipes : prochaine version"))
+	equipe.pressed.connect(func(): principal.aller("equipes"))
 
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 10)
 	ligne.position = P(14, 676)
 	ligne.size = Vector2(size.x - 28 * echelle.x, 74)
 	add_child(ligne)
-	var bataille := UI.bouton("BATAILLE\nGagne des EX", Color("F2A922"), Color("7A3E00"), Color.WHITE, 22)
-	var bouton_match := UI.bouton("MATCH\nGagne des PS", Color("1FA8B8"), Color("0A4A5A"), Color.WHITE, 22)
+	var bataille := UI.bouton("BATAILLE", Color("F2A922"), Color("7A3E00"), Color.WHITE, 24, true, "Gagne des EX")
+	var bouton_match := UI.bouton("MATCH", Color("1FA8B8"), Color("0A4A5A"), Color.WHITE, 24, true, "Gagne des PS")
 	for b in [bataille, bouton_match]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 74)
@@ -278,7 +268,11 @@ func _navigation() -> void:
 		if actif:
 			b.add_theme_stylebox_override("normal", UI.boite(Color("2E3A72"), 14))
 		else:
-			b.pressed.connect(func(): principal.message("%s : prochaine version" % nom))
+			var cible := {"Équipes": "equipes", "Collection": "collection"}.get(nom, "")
+			if cible != "":
+				b.pressed.connect(func(): principal.aller(cible))
+			else:
+				b.pressed.connect(func(): principal.message("%s : prochaine version" % nom))
 		h.add_child(b)
 
 

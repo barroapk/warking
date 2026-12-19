@@ -17,7 +17,7 @@ func _ready() -> void:
 	var etincelles := UI.particules(70, UI.OR)
 	add_child(etincelles)
 
-	var version := UI.texte("Version 0.5 · Hors connexion", 12, Color("F3C9C9"))
+	var version := UI.texte("Version 0.6 · Hors connexion", 12, Color("F3C9C9"))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	version.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	version.offset_top = -34
@@ -35,19 +35,11 @@ func _ready() -> void:
 	t.tween_interval(0.25)
 	t.tween_property(logo, "position", cible, 0.55).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	t.tween_callback(func():
-		etincelles.emitting = true
-		_trembler())
+		etincelles.emitting = true)
 	t.tween_property(logo, "scale", Vector2(1.08, 1.08), 0.5).set_trans(Tween.TRANS_SINE)
 	t.tween_property(logo, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_SINE)
 	t.tween_interval(0.3)
 	t.tween_callback(_jouer)
-
-
-func _trembler() -> void:
-	var t := create_tween()
-	for i in 6:
-		t.tween_property(self, "position", Vector2(randf_range(-8, 8), randf_range(-8, 8)), 0.04)
-	t.tween_property(self, "position", Vector2.ZERO, 0.05)
 
 
 func _jouer() -> void:

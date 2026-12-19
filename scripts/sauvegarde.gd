@@ -25,6 +25,7 @@ func nouvelle_partie() -> void:
 		"temps_vie": 0,
 		"pieces": 500,
 		"ps": 50,
+		"pierres": 0,
 		"places": PLACES_DEPART,
 		"niveau_bataille": 1,
 		"niveau_match": 1,

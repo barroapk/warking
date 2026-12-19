@@ -3,6 +3,7 @@ extends Control
 
 var ecran_actuel: Control
 var voile: ColorRect
+var params := {}
 
 
 func _ready() -> void:
@@ -16,7 +17,8 @@ func _ready() -> void:
 	aller("ouverture", false)
 
 
-func aller(nom: String, fondu := true) -> void:
+func aller(nom: String, fondu := true, p := {}) -> void:
+	params = p
 	if fondu:
 		voile.mouse_filter = Control.MOUSE_FILTER_STOP
 		var t := create_tween()

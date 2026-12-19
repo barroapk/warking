@@ -6,10 +6,12 @@ var fond: Color
 var fond_bas: Color
 var brillance := true
 var reflet: ColorRect
+var sous_titre := ""
 
 
-func preparer(t: String, c_fond: Color, c_bas: Color, c_texte: Color, taille := 22, eclat := true) -> BoutonPro:
+func preparer(t: String, c_fond: Color, c_bas: Color, c_texte: Color, taille := 22, eclat := true, sous := "") -> BoutonPro:
 	text = t
+	sous_titre = sous
 	fond = c_fond
 	fond_bas = c_bas
 	brillance = eclat
@@ -65,6 +67,21 @@ func _ready() -> void:
 	haut.offset_top = 3
 	add_child(haut)
 	resized.connect(func(): haut.size.y = size.y * 0.42)
+	if sous_titre != "":
+		var st: StyleBoxFlat = get_theme_stylebox("normal")
+		st.content_margin_bottom = 26
+		var l := Label.new()
+		l.text = sous_titre
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
+		l.add_theme_constant_override("outline_size", 2)
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.45))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		l.offset_top = -30
+		l.offset_bottom = -10
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(l)
 	if brillance:
 		reflet = ColorRect.new()
 		reflet.color = Color(1, 1, 1, 0.35)
