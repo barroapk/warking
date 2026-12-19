@@ -17,7 +17,7 @@ func _ready() -> void:
 	var etincelles := UI.particules(70, UI.OR)
 	add_child(etincelles)
 
-	var version := UI.texte("Version 0.6 · Hors connexion", 12, Color("F3C9C9"))
+	var version := UI.texte("Version 0.7 · Hors connexion", 12, Color("F3C9C9"))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	version.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	version.offset_top = -34

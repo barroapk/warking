@@ -241,7 +241,14 @@ func _boutons() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 74)
 		ligne.add_child(b)
-	bataille.pressed.connect(func(): principal.message("La bataille arrive à la prochaine version"))
+	bataille.pressed.connect(func():
+		Sauvegarde.maj_vies()
+		if int(Sauvegarde.d.vies) <= 0:
+			principal.message("Plus de vies : une revient toutes les 25 minutes")
+		elif Sauvegarde.equipe_active().is_empty():
+			principal.message("Ton équipe est vide")
+		else:
+			principal.aller("bataille"))
 	bouton_match.pressed.connect(func(): principal.message("Le Match arrive à la prochaine version"))
 
 	await get_tree().process_frame
