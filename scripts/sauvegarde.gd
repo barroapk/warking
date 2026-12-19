@@ -30,6 +30,7 @@ func nouvelle_partie() -> void:
 		"niveau_bataille": 1,
 		"niveau_match": 1,
 		"prochain_uid": 1,
+		"coffre_gratuit": 0,
 	}
 
 

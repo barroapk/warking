@@ -463,6 +463,7 @@ func _impact(c: Dictionary, nature: String, fort: bool) -> void:
 
 
 func _eclat(c: Dictionary, couleur: Color, nb := 22) -> void:
+	Son.jouer("coup", randf_range(0.9, 1.15))
 	var p = UI.particules(nb, couleur.lightened(0.2))
 	p.initial_velocity_min = 90.0
 	p.initial_velocity_max = 240.0
@@ -568,6 +569,7 @@ func _fin(victoire: bool) -> void:
 	if fini:
 		return
 	fini = true
+	Son.jouer("victoire" if victoire else "defaite")
 	occupe = true
 	_activer_panneau(false)
 	var gains = []

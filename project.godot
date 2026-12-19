@@ -14,6 +14,7 @@ config/icon="res://assets/logo/icone.png"
 
 Data="*res://scripts/data.gd"
 Sauvegarde="*res://scripts/sauvegarde.gd"
+Son="*res://scripts/son.gd"
 
 [display]
 

@@ -74,7 +74,7 @@ func _verifier() -> void:
 	if not Sauvegarde.a_un_heros():
 		Sauvegarde.choisir_heros("loup_blanc")
 	var ok = true
-	for nom in ["ouverture", "choix_heros", "accueil", "collection", "fiche", "equipes", "bataille"]:
+	for nom in ["ouverture", "choix_heros", "accueil", "collection", "fiche", "equipes", "bataille", "match3", "coffres"]:
 		var script = load("res://ecrans/%s.gd" % nom)
 		if script == null or not script.can_instantiate():
 			print("VERIF ECHEC chargement : ", nom)

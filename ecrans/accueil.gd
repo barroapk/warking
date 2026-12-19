@@ -249,7 +249,12 @@ func _boutons() -> void:
 			principal.message("Ton équipe est vide")
 		else:
 			principal.aller("bataille"))
-	bouton_match.pressed.connect(func(): principal.message("Le Match arrive à la prochaine version"))
+	bouton_match.pressed.connect(func():
+		Sauvegarde.maj_vies()
+		if int(Sauvegarde.d.vies) <= 0:
+			principal.message("Plus de vies : une revient toutes les 25 minutes")
+		else:
+			principal.aller("match3"))
 
 	await get_tree().process_frame
 	equipe.position = Vector2((size.x - equipe.size.x) / 2, P(0, 626).y)
@@ -275,7 +280,7 @@ func _navigation() -> void:
 		if actif:
 			b.add_theme_stylebox_override("normal", UI.boite(Color("2E3A72"), 14))
 		else:
-			var cible = {"Équipes": "equipes", "Collection": "collection"}.get(nom, "")
+			var cible = {"Équipes": "equipes", "Collection": "collection", "Coffres": "coffres"}.get(nom, "")
 			if cible != "":
 				b.pressed.connect(func(): principal.aller(cible))
 			else:

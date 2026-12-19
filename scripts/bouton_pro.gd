@@ -104,6 +104,7 @@ func _balayer() -> void:
 
 
 func _appui() -> void:
+	Son.jouer("clic")
 	pivot_offset = size / 2
 	create_tween().tween_property(self, "scale", Vector2(0.94, 0.94), 0.06)
 
