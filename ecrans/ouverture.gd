@@ -3,7 +3,6 @@ extends Control
 
 var principal
 var logo: TextureRect
-var invite: Button
 
 
 func _ready() -> void:
@@ -18,13 +17,7 @@ func _ready() -> void:
 	var etincelles := UI.particules(70, UI.OR)
 	add_child(etincelles)
 
-	invite = UI.bouton("Touchez pour jouer", UI.OR, UI.OR_FONCE, Color("3A2200"), 24)
-	invite.custom_minimum_size = Vector2(280, 60)
-	invite.modulate.a = 0.0
-	invite.pressed.connect(_jouer)
-	add_child(invite)
-
-	var version := UI.texte("Version 0.4 · Hors connexion", 12, Color("F3C9C9"))
+	var version := UI.texte("Version 0.5 · Hors connexion", 12, Color("F3C9C9"))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	version.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	version.offset_top = -34
@@ -35,7 +28,6 @@ func _ready() -> void:
 	var cible := Vector2(centre_x - 175, size.y * 0.30)
 	logo.position = cible - Vector2(0, 500)
 	logo.pivot_offset = logo.size / 2
-	invite.position = Vector2(centre_x - 140, size.y * 0.62)
 	etincelles.position = cible + Vector2(175, 100)
 
 	# Le logo tombe, rebondit, l'ecran tremble et les etincelles partent
@@ -45,8 +37,10 @@ func _ready() -> void:
 	t.tween_callback(func():
 		etincelles.emitting = true
 		_trembler())
-	t.tween_property(invite, "modulate:a", 1.0, 0.4)
-	t.tween_callback(_pulser)
+	t.tween_property(logo, "scale", Vector2(1.08, 1.08), 0.5).set_trans(Tween.TRANS_SINE)
+	t.tween_property(logo, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_SINE)
+	t.tween_interval(0.3)
+	t.tween_callback(_jouer)
 
 
 func _trembler() -> void:
@@ -54,13 +48,6 @@ func _trembler() -> void:
 	for i in 6:
 		t.tween_property(self, "position", Vector2(randf_range(-8, 8), randf_range(-8, 8)), 0.04)
 	t.tween_property(self, "position", Vector2.ZERO, 0.05)
-
-
-func _pulser() -> void:
-	invite.pivot_offset = invite.size / 2
-	var t := create_tween().set_loops()
-	t.tween_property(invite, "scale", Vector2(1.06, 1.06), 0.6).set_trans(Tween.TRANS_SINE)
-	t.tween_property(invite, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE)
 
 
 func _jouer() -> void:

@@ -4,7 +4,7 @@ extends Control
 var principal
 var choix := ""
 var cartes := {}
-var valider: Button
+var valider: BoutonPro
 
 
 func _ready() -> void:
@@ -95,9 +95,8 @@ func _choisir(id: String) -> void:
 	c.create_tween().tween_property(c, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	valider.disabled = false
 	valider.text = "Commencer avec " + Data.fiche(id).nom
-	var s := UI.boite(UI.OR, 16)
-	s.border_width_bottom = 5
-	s.border_color = UI.OR_FONCE
+	valider.fond_bas = UI.OR_FONCE
+	var s: StyleBoxFlat = valider._style(UI.OR, 7)
 	for etat in ["normal", "hover", "focus"]:
 		valider.add_theme_stylebox_override(etat, s)
 	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:

@@ -94,16 +94,27 @@ func _equipe() -> void:
 		ordre.append([PLACES[i], equipe[i], i == 0])
 	# Les plus eloignes d'abord pour que les plus proches passent devant
 	ordre.sort_custom(func(a, b): return a[0].y < b[0].y)
+	var rang := 0
 	for o in ordre:
-		_guerrier(o[1], o[0], o[2])
+		_guerrier(o[1], o[0], o[2], 4 if o[2] else rang)
+		if not o[2]:
+			rang += 1
 
 
-func _guerrier(g: Dictionary, place: Vector3, heros: bool) -> void:
+func _guerrier(g: Dictionary, place: Vector3, heros: bool, rang: int) -> void:
 	var f: Dictionary = Data.fiche(g.id)
+	var c := Data.couleur(f.nature)
 	var l := place.z * echelle.x
 	var pied := P(place.x, place.y)
+
+	# Halo de la nature sous le socle, qui pulse
+	var halo := UI.aura(UI.OR if heros else c, Vector2(l * 1.5, l * 0.55))
+	halo.position = Vector2(pied.x - l * 0.75, pied.y - l * 0.12)
+	halo.modulate.a = 0.0
+	add_child(halo)
 	var socle := UI.image(Data.socle(f.nature), Vector2(l, l * 0.6))
 	socle.position = Vector2(pied.x - l / 2, pied.y - l * 0.18)
+	socle.modulate.a = 0.0
 	add_child(socle)
 
 	var corps := TextureButton.new()
@@ -111,37 +122,120 @@ func _guerrier(g: Dictionary, place: Vector3, heros: bool) -> void:
 	corps.ignore_texture_size = true
 	corps.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	corps.size = Vector2(l, l * 1.35)
-	corps.position = Vector2(pied.x - l / 2, pied.y - l * 1.35 + l * 0.05)
+	var repos := Vector2(pied.x - l / 2, pied.y - l * 1.35 + l * 0.05)
+	corps.position = repos - Vector2(0, 520)
 	corps.pivot_offset = Vector2(l / 2, l * 1.35)
 	add_child(corps)
-	if heros:
-		corps.self_modulate = Color(1.08, 1.05, 0.95)
-		var halo := UI.particules(14, UI.OR, false)
-		halo.lifetime = 2.0
-		halo.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-		halo.emission_rect_extents = Vector2(l * 0.35, 4)
-		halo.position = pied
-		add_child(halo)
-		halo.emitting = true
 
-	# Respiration au repos, decalee pour chaque guerrier
-	var t := create_tween().set_loops()
-	t.tween_interval(randf_range(0.0, 0.8))
-	t.tween_property(corps, "scale", Vector2(1.0, 1.035), 1.1).set_trans(Tween.TRANS_SINE)
-	t.tween_property(corps, "scale", Vector2.ONE, 1.1).set_trans(Tween.TRANS_SINE)
+	var poussiere := UI.particules(18, c.lightened(0.3))
+	poussiere.initial_velocity_min = 60.0
+	poussiere.initial_velocity_max = 160.0
+	poussiere.gravity = Vector2(0, 260)
+	poussiere.direction = Vector2(0, -1)
+	poussiere.spread = 80.0
+	poussiere.position = pied
+	add_child(poussiere)
+
+	# Entree : chute du ciel, impact, ecrasement puis rebond
+	var arrivee := 0.25 + rang * 0.18
+	var t := create_tween()
+	t.tween_interval(arrivee)
+	t.tween_property(socle, "modulate:a", 1.0, 0.2)
+	t.parallel().tween_property(halo, "modulate:a", 1.0, 0.3)
+	t.tween_property(corps, "position", repos, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(func():
+		poussiere.emitting = true
+		if heros:
+			_secousse(7))
+	t.tween_property(corps, "scale", Vector2(1.18, 0.8), 0.07)
+	t.tween_property(corps, "scale", Vector2(0.92, 1.1), 0.1)
+	t.tween_property(corps, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_callback(func():
+		_posture(corps, halo, l)
+		_actions(corps, halo, c, pied, l, heros))
+
+	if heros:
+		var etoiles := UI.particules(18, UI.OR, false)
+		etoiles.lifetime = 1.6
+		etoiles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		etoiles.emission_rect_extents = Vector2(l * 0.4, 6)
+		etoiles.initial_velocity_min = 30.0
+		etoiles.initial_velocity_max = 70.0
+		etoiles.position = pied
+		add_child(etoiles)
+		get_tree().create_timer(arrivee + 0.6).timeout.connect(func(): etoiles.emitting = true)
 
 	corps.pressed.connect(func():
-		var s := create_tween()
-		s.tween_property(corps, "position:y", corps.position.y - 18, 0.12).set_ease(Tween.EASE_OUT)
-		s.tween_property(corps, "position:y", corps.position.y, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		_saut(corps, 40.0)
 		principal.message("%s · niveau %d · %s" % [f.nom, int(g.niveau), Data.NATURES[f.nature].nom]))
+
+
+# Posture de combat : rebond rapide, balancement, halo qui respire
+func _posture(corps: Control, halo: Control, l: float) -> void:
+	var rythme := randf_range(0.36, 0.46)
+	var a := create_tween().set_loops()
+	a.tween_property(corps, "scale", Vector2(0.98, 1.045), rythme).set_trans(Tween.TRANS_SINE)
+	a.tween_property(corps, "scale", Vector2(1.02, 0.985), rythme).set_trans(Tween.TRANS_SINE)
+	var b := create_tween().set_loops()
+	b.tween_property(corps, "rotation_degrees", 2.5, rythme * 2.2).set_trans(Tween.TRANS_SINE)
+	b.tween_property(corps, "rotation_degrees", -2.5, rythme * 2.2).set_trans(Tween.TRANS_SINE)
+	var h := create_tween().set_loops()
+	h.tween_property(halo, "scale", Vector2(1.15, 1.15), 0.9).set_trans(Tween.TRANS_SINE)
+	h.tween_property(halo, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE)
+
+
+# Actions au hasard : saut, explosion de puissance, coup d'arme
+func _actions(corps: Control, halo: Control, c: Color, pied: Vector2, l: float, heros: bool) -> void:
+	await get_tree().create_timer(randf_range(1.5, 4.0)).timeout
+	if not is_inside_tree():
+		return
+	match randi() % 3:
+		0:
+			_saut(corps, 30.0)
+		1:
+			var eclat := UI.particules(30, c.lightened(0.2))
+			eclat.initial_velocity_min = 80.0
+			eclat.initial_velocity_max = 220.0
+			eclat.gravity = Vector2(0, -60)
+			eclat.position = pied - Vector2(0, l * 0.6)
+			add_child(eclat)
+			eclat.emitting = true
+			get_tree().create_timer(2.0).timeout.connect(eclat.queue_free)
+			var p := create_tween()
+			p.tween_property(corps, "modulate", Color(1.8, 1.8, 1.8), 0.08)
+			p.parallel().tween_property(halo, "scale", Vector2(1.6, 1.6), 0.15)
+			p.tween_property(corps, "modulate", Color.WHITE, 0.3)
+		2:
+			var coup := create_tween()
+			coup.tween_property(corps, "rotation_degrees", -12.0, 0.12).set_trans(Tween.TRANS_BACK)
+			coup.tween_property(corps, "rotation_degrees", 9.0, 0.08)
+			coup.tween_property(corps, "rotation_degrees", 0.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_actions(corps, halo, c, pied, l, heros)
+
+
+func _saut(corps: Control, hauteur: float) -> void:
+	var y := corps.position.y
+	var s := create_tween()
+	s.tween_property(corps, "scale", Vector2(1.12, 0.86), 0.07)
+	s.tween_property(corps, "position:y", y - hauteur, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	s.parallel().tween_property(corps, "scale", Vector2(0.94, 1.08), 0.16)
+	s.tween_property(corps, "position:y", y, 0.14).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	s.tween_property(corps, "scale", Vector2(1.1, 0.9), 0.06)
+	s.tween_property(corps, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _secousse(force: float) -> void:
+	var t := create_tween()
+	for i in 6:
+		t.tween_property(self, "position", Vector2(randf_range(-force, force), randf_range(-force, force)), 0.035)
+	t.tween_property(self, "position", Vector2.ZERO, 0.05)
 
 
 func _boutons() -> void:
 	var puissance := 0
 	for g in Sauvegarde.equipe_active():
 		puissance += Data.puissance(g)
-	var equipe := UI.bouton("Équipe %d · Puissance %d   Changer" % [int(Sauvegarde.d.equipe_active) + 1, puissance], Color(0.04, 0.055, 0.14, 0.9), UI.OR, Color.WHITE, 14)
+	var equipe := UI.bouton("Équipe %d  ·  Puissance %d  ·  Changer" % [int(Sauvegarde.d.equipe_active) + 1, puissance], Color("1B2148"), UI.OR, Color.WHITE, 14, false)
 	equipe.custom_minimum_size = Vector2(0, 40)
 	add_child(equipe)
 	equipe.pressed.connect(func(): principal.message("Écran Équipes : prochaine version"))
@@ -151,8 +245,8 @@ func _boutons() -> void:
 	ligne.position = P(14, 676)
 	ligne.size = Vector2(size.x - 28 * echelle.x, 74)
 	add_child(ligne)
-	var bataille := UI.bouton("Bataille\nGagne des EX", UI.OR, UI.OR_FONCE, Color("3A2200"), 22)
-	var bouton_match := UI.bouton("Match\nGagne des PS", UI.TURQUOISE, UI.TURQUOISE_FONCE, Color("062F2B"), 22)
+	var bataille := UI.bouton("BATAILLE\nGagne des EX", Color("F2A922"), Color("7A3E00"), Color.WHITE, 22)
+	var bouton_match := UI.bouton("MATCH\nGagne des PS", Color("1FA8B8"), Color("0A4A5A"), Color.WHITE, 22)
 	for b in [bataille, bouton_match]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 74)

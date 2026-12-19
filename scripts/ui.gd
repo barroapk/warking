@@ -54,29 +54,31 @@ static func boite(fond: Color, rayon := 16, bordure := 0, couleur_bordure := Col
 	return s
 
 
-# Gros bouton de jeu avec relief en bas et petit enfoncement au toucher
-static func bouton(t: String, fond: Color, fond_bas: Color, couleur_texte: Color, taille := 24) -> Button:
-	var b := Button.new()
-	b.text = t
-	b.add_theme_font_size_override("font_size", taille)
-	for etat in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(etat, couleur_texte)
-	var normal := boite(fond, 16)
-	normal.border_width_bottom = 5
-	normal.border_color = fond_bas
-	var appuye := normal.duplicate()
-	appuye.border_width_bottom = 1
-	appuye.content_margin_top = 8
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("hover", normal)
-	b.add_theme_stylebox_override("focus", normal)
-	b.add_theme_stylebox_override("pressed", appuye)
-	b.button_down.connect(func():
-		b.pivot_offset = b.size / 2
-		b.create_tween().tween_property(b, "scale", Vector2(0.95, 0.95), 0.06))
-	b.button_up.connect(func():
-		b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
-	return b
+# Bouton premium (voir bouton_pro.gd)
+static func bouton(t: String, fond: Color, fond_bas: Color, couleur_texte: Color, taille := 22, eclat := true) -> BoutonPro:
+	return BoutonPro.new().preparer(t, fond, fond_bas, couleur_texte, taille, eclat)
+
+
+# Halo lumineux rond (sous les socles, autour du Heros)
+static func aura(couleur: Color, taille: Vector2) -> TextureRect:
+	var g := Gradient.new()
+	g.set_color(0, Color(couleur, 0.85))
+	g.set_color(1, Color(couleur, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	var r := TextureRect.new()
+	r.texture = tex
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.size = taille
+	r.pivot_offset = taille / 2
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
 
 
 # Pastille de la barre du haut : icone + valeur
