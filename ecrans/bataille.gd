@@ -542,14 +542,16 @@ func _verifier_fin() -> bool:
 	return false
 
 
+func _part_de_vie(camp: String) -> float:
+	var total := 0.0
+	for c in combattants:
+		if c.camp == camp:
+			total += float(c.pv) / float(c.pv_max)
+	return total
+
+
 func _fin_limite() -> void:
-	var part := func(camp):
-		var s := 0.0
-		for c in combattants:
-			if c.camp == camp:
-				s += float(c.pv) / c.pv_max
-		return s
-	_fin(part.call("joueur") >= part.call("ennemi"))
+	_fin(_part_de_vie("joueur") >= _part_de_vie("ennemi"))
 
 
 func _ex_par_victoire(niveau: int) -> int:
@@ -588,7 +590,16 @@ func _fin(victoire: bool) -> void:
 	var etoiles := 0
 	if victoire:
 		var survivants := _vivants("joueur").size()
-		etoiles = 3 if survivants == combattants.filter(func(c): return c.camp == "joueur").size() else (2 if survivants >= 3 else 1)
+		var engages := 0
+		for c in combattants:
+			if c.camp == "joueur":
+				engages += 1
+		if survivants == engages:
+			etoiles = 3
+		elif survivants >= 3:
+			etoiles = 2
+		else:
+			etoiles = 1
 		pieces = 60 + 10 * int(Sauvegarde.d.niveau_bataille) + etoiles * 10
 		ps = 5
 		Sauvegarde.d.pieces = int(Sauvegarde.d.pieces) + pieces

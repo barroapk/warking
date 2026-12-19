@@ -14,6 +14,9 @@ func _ready() -> void:
 	voile.modulate.a = 0.0
 	voile.z_index = 100
 	add_child(voile)
+	if "--verifier" in OS.get_cmdline_user_args():
+		_verifier()
+		return
 	aller("ouverture", false)
 
 
@@ -26,7 +29,14 @@ func aller(nom: String, fondu := true, p := {}) -> void:
 		await t.finished
 	if ecran_actuel:
 		ecran_actuel.queue_free()
-	var ecran: Control = load("res://ecrans/%s.gd" % nom).new()
+	var script = load("res://ecrans/%s.gd" % nom)
+	if script == null:
+		push_error("Ecran introuvable ou en erreur : " + nom)
+		message("Écran indisponible : " + nom)
+		voile.modulate.a = 0.0
+		voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return
+	var ecran: Control = script.new()
 	ecran.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ecran.set("principal", self)
 	add_child(ecran)
@@ -53,3 +63,28 @@ func message(t: String) -> void:
 	tw.tween_interval(1.6)
 	tw.tween_property(p, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(p.queue_free)
+
+
+# Controle qualite automatique (GitHub) : on ouvre chaque ecran un par un
+func _verifier() -> void:
+	if not Sauvegarde.a_un_heros():
+		Sauvegarde.choisir_heros("loup_blanc")
+	var ok := true
+	for nom in ["ouverture", "choix_heros", "accueil", "collection", "fiche", "equipes", "bataille"]:
+		var script = load("res://ecrans/%s.gd" % nom)
+		if script == null:
+			printerr("VERIF ECHEC chargement : ", nom)
+			ok = false
+			continue
+		params = {"uid": 1}
+		var e: Control = script.new()
+		e.set_anchors_preset(Control.PRESET_FULL_RECT)
+		e.set("principal", self)
+		add_child(e)
+		for i in 90:
+			await get_tree().process_frame
+		e.queue_free()
+		await get_tree().process_frame
+		print("VERIF ", nom, " OK")
+	print("VERIF FIN ", "OK" if ok else "ECHEC")
+	get_tree().quit(0 if ok else 1)

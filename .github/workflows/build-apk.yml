@@ -45,9 +45,10 @@ jobs:
         run: |
           mkdir -p build
           godot --headless --import || true
-          # Controle qualite : on lance le jeu 3 secondes et on refuse toute erreur de script
-          godot --headless --quit-after 180 2>&1 | tee lancement.log || true
-          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" lancement.log; then echo "Erreur de script detectee"; exit 1; fi
+          # Controle qualite : chaque ecran est ouvert ; toute erreur de script arrete la construction
+          godot --headless -- --verifier 2>&1 | tee verif.log || true
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load|VERIF ECHEC" verif.log; then echo "ERREUR DE CODE : voir les lignes ci-dessus"; exit 1; fi
+          grep -q "VERIF FIN OK" verif.log || { echo "Le controle ne s'est pas termine"; exit 1; }
           godot --headless --export-debug "Android" build/warking.apk
           ls -lh build
 
