@@ -1,4 +1,4 @@
-; Warking - projet Godot 4
+; Warking - KOUNADIA SERVICE - Godot 4.3
 config_version=5
 
 [application]
@@ -10,10 +10,15 @@ boot_splash/bg_color=Color(0.478, 0.051, 0.051, 1)
 boot_splash/show_image=false
 config/icon="res://assets/logo/icone.png"
 
+[autoload]
+
+Data="*res://scripts/data.gd"
+Sauvegarde="*res://scripts/sauvegarde.gd"
+
 [display]
 
-window/size/viewport_width=720
-window/size/viewport_height=1280
+window/size/viewport_width=390
+window/size/viewport_height=844
 window/handheld/orientation=1
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
@@ -23,3 +28,4 @@ window/stretch/aspect="expand"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+textures/canvas_textures/default_texture_filter=1
